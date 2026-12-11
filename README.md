@@ -3,5 +3,24 @@
 A full-stack event ticket booking platform (FastAPI + PostgreSQL + React/TypeScript/Tailwind),
 built test-first as the Incubyte TDD kata.
 
-> Work in progress. Full setup instructions, API docs, screenshots, test report and the
+> Work in progress. API docs, screenshots, the test report and the
 > "My AI Usage" section will be completed in the documentation phase.
+
+## Quickstart (development)
+
+Prerequisites: Python 3.10+, Node 20+, Docker.
+
+```powershell
+copy .env.example .env          # then edit secrets
+docker compose up -d            # PostgreSQL (dev + test databases)
+
+cd backend
+python -m venv .venv
+.venv\Scripts\python -m pip install -e ".[dev]"
+.venv\Scripts\python -m pytest  # run backend tests
+.venv\Scripts\python -m uvicorn app.main:app --reload   # http://localhost:8000/docs
+
+cd ..\frontend
+npm install
+npm run dev                     # http://localhost:5173
+```

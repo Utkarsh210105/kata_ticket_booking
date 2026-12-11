@@ -1,0 +1,25 @@
+"""Application settings, loaded from environment variables (and the repo-root .env in dev)."""
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_ROOT_ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
+
+
+class Settings(BaseSettings):
+    """Typed configuration. Required values have no default so misconfiguration fails fast."""
+
+    model_config = SettingsConfigDict(env_file=_ROOT_ENV_FILE, extra="ignore")
+
+    database_url: str
+    jwt_secret: str
+    jwt_expire_minutes: int = 60
+    jwt_algorithm: str = "HS256"
+    cors_origins: str = "http://localhost:5173"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Cached accessor so the environment is parsed once per process."""
+    return Settings()
