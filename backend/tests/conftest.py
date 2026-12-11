@@ -15,3 +15,30 @@ def test_database_url() -> str:
     if not url:
         pytest.fail("TEST_DATABASE_URL is not set. Copy .env.example to .env and start Postgres.")
     return url
+
+
+@pytest.fixture(scope="session")
+def engine(test_database_url):
+    """Engine for the test database with the schema created from the ORM metadata."""
+    from app.database import Base, make_engine
+    import app.models  # noqa: F401  (registers all tables on Base.metadata)
+
+    engine = make_engine(test_database_url)
+    Base.metadata.drop_all(engine)
+    Base.metadata.create_all(engine)
+    yield engine
+    Base.metadata.drop_all(engine)
+    engine.dispose()
+
+
+@pytest.fixture()
+def db_session(engine):
+    """A fresh session per test; all rows are truncated afterwards for isolation."""
+    from sqlalchemy import text
+    from sqlalchemy.orm import Session
+
+    with Session(engine, expire_on_commit=False) as session:
+        yield session
+        session.rollback()
+    with engine.begin() as connection:
+        connection.execute(text("TRUNCATE bookings, events, users RESTART IDENTITY CASCADE"))
