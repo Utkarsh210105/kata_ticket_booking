@@ -130,3 +130,15 @@ describe('event details', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Event not found.')
   })
 })
+
+describe('filters on small screens', () => {
+  it('can be expanded and collapsed', async () => {
+    const user = renderApp('/events', customer)
+    const toggle = await screen.findByRole('button', { name: /more filters/i })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+
+    await user.click(toggle)
+
+    expect(screen.getByRole('button', { name: /fewer filters/i })).toHaveAttribute('aria-expanded', 'true')
+  })
+})
