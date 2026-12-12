@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getEvent } from '../api/events'
 import { BookButton } from '../components/BookButton'
+import { BookingModal } from '../components/BookingModal'
 import { ErrorAlert, Spinner } from '../components/feedback'
 import { SeatsBadge } from '../components/SeatsBadge'
 import { useLoad } from '../hooks/useLoad'
@@ -11,8 +12,8 @@ import { formatDateTime, formatPrice } from '../utils/format'
 
 export function EventDetailPage() {
   const id = Number(useParams().id)
-  const [, setSelected] = useState<EventItem | null>(null)
-  const { data: event, error } = useLoad(() => getEvent(id), String(id))
+  const [selected, setSelected] = useState<EventItem | null>(null)
+  const { data: event, error, reload } = useLoad(() => getEvent(id), String(id))
 
   return (
     <>
@@ -46,6 +47,7 @@ export function EventDetailPage() {
           </div>
         </article>
       )}
+      {selected && <BookingModal event={selected} onClose={() => setSelected(null)} onAttempt={reload} />}
     </>
   )
 }

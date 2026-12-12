@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { listEvents, searchEvents } from '../api/events'
+import { BookingModal } from '../components/BookingModal'
 import { EventCard } from '../components/EventCard'
 import { EmptyState, ErrorAlert, PageHeader, Spinner } from '../components/feedback'
 import { Pagination } from '../components/Pagination'
@@ -19,10 +20,10 @@ export function EventsPage() {
     return category ? { category } : {}
   })
   const [offset, setOffset] = useState(0)
-  const [, setSelected] = useState<EventItem | null>(null)
+  const [selected, setSelected] = useState<EventItem | null>(null)
 
   const query = useDebounced(JSON.stringify(toApiFilters(filters)))
-  const { data, error, loading } = useLoad(
+  const { data, error, loading, reload } = useLoad(
     () => {
       const applied: Filters = JSON.parse(query)
       const paging = { limit: PAGE_SIZE, offset }
@@ -60,6 +61,7 @@ export function EventsPage() {
           <Pagination offset={offset} limit={PAGE_SIZE} total={data.total} onChange={setOffset} />
         </>
       )}
+      {selected && <BookingModal event={selected} onClose={() => setSelected(null)} onAttempt={reload} />}
     </>
   )
 }
