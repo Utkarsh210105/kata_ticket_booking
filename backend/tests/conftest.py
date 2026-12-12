@@ -42,3 +42,44 @@ def db_session(engine):
         session.rollback()
     with engine.begin() as connection:
         connection.execute(text("TRUNCATE bookings, events, users RESTART IDENTITY CASCADE"))
+
+
+TEST_JWT_SECRET = "test-only-secret-that-is-long-enough-for-hs256"
+
+
+@pytest.fixture()
+def app_settings(monkeypatch, test_database_url):
+    """Point the application at the test database with a known JWT secret."""
+    from app.config import get_settings
+
+    monkeypatch.setenv("DATABASE_URL", test_database_url)
+    monkeypatch.setenv("JWT_SECRET", TEST_JWT_SECRET)
+    monkeypatch.setenv("JWT_EXPIRE_MINUTES", "30")
+    get_settings.cache_clear()
+    yield get_settings()
+    get_settings.cache_clear()
+
+
+@pytest.fixture()
+def app(app_settings, engine, db_session):
+    """A FastAPI app whose requests use the test database (one session per request)."""
+    from app.database import get_db, make_session_factory
+    from app.main import create_app
+
+    factory = make_session_factory(engine)
+
+    def override_get_db():
+        with factory() as session:
+            yield session
+
+    application = create_app()
+    application.dependency_overrides[get_db] = override_get_db
+    return application
+
+
+@pytest.fixture()
+def client(app):
+    from fastapi.testclient import TestClient
+
+    with TestClient(app) as test_client:
+        yield test_client
