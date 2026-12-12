@@ -23,7 +23,7 @@ export function EventsPage() {
   const [selected, setSelected] = useState<EventItem | null>(null)
 
   const query = useDebounced(JSON.stringify(toApiFilters(filters)))
-  const { data, error, loading, reload } = useLoad(
+  const { data, error, reload } = useLoad(
     () => {
       const applied: Filters = JSON.parse(query)
       const paging = { limit: PAGE_SIZE, offset }
@@ -47,7 +47,7 @@ export function EventsPage() {
       />
       <SearchFilters values={filters} onChange={changeFilters} />
       <ErrorAlert message={error} />
-      {loading && !data && <Spinner label="Loading events" />}
+      {!data && !error && <Spinner label="Loading events" />}
       {data && data.items.length === 0 && (
         <EmptyState title="No events found">Try a different search or clear the filters.</EmptyState>
       )}

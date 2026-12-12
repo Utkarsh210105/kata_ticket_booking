@@ -3,6 +3,7 @@ import { Layout } from './components/Layout'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { AuthProvider } from './context/AuthProvider'
 import { ToastProvider } from './context/ToastProvider'
+import { AdminPage } from './pages/AdminPage'
 import { EventDetailPage } from './pages/EventDetailPage'
 import { EventsPage } from './pages/EventsPage'
 import { LandingPage } from './pages/LandingPage'
@@ -25,7 +26,7 @@ export default function App() {
             <Route path="bookings" element={<MyBookingsPage />} />
           </Route>
           <Route element={<ProtectedRoute role="admin" />}>
-            <Route path="admin" element={<EventsPage />} />
+            <Route path="admin" element={<AdminPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

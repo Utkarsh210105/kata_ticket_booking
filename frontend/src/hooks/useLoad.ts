@@ -8,7 +8,6 @@ import { apiErrorMessage } from '../api/client'
 export function useLoad<T>(load: () => Promise<T>, key: string) {
   const [data, setData] = useState<T | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [loading, setLoading] = useState(true)
   const [version, setVersion] = useState(0)
   const loader = useRef(load)
 
@@ -18,7 +17,6 @@ export function useLoad<T>(load: () => Promise<T>, key: string) {
 
   useEffect(() => {
     let stale = false
-    setLoading(true)
     loader
       .current()
       .then((result) => {
@@ -31,9 +29,6 @@ export function useLoad<T>(load: () => Promise<T>, key: string) {
         setData(null)
         setError(apiErrorMessage(caught))
       })
-      .finally(() => {
-        if (!stale) setLoading(false)
-      })
     return () => {
       stale = true
     }
@@ -41,5 +36,5 @@ export function useLoad<T>(load: () => Promise<T>, key: string) {
 
   const reload = useCallback(() => setVersion((current) => current + 1), [])
 
-  return { data, error, loading, reload }
+  return { data, error, reload }
 }
