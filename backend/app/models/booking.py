@@ -33,7 +33,7 @@ class Booking(Base):
     event_id: Mapped[int] = mapped_column(ForeignKey("events.id"), index=True)
     tickets: Mapped[int]
     # Ticket price at booking time x tickets; kept so later price edits don't alter history.
-    total_price: Mapped[Decimal] = mapped_column(Numeric(10, 2))
+    total_price: Mapped[Decimal] = mapped_column(Numeric(18, 2))
     status: Mapped[BookingStatus] = mapped_column(
         enum_type(BookingStatus, "booking_status"),
         default=BookingStatus.CONFIRMED,
@@ -44,3 +44,8 @@ class Booking(Base):
 
     user: Mapped["User"] = relationship(back_populates="bookings")
     event: Mapped["Event"] = relationship(back_populates="bookings")
+
+    @property
+    def can_cancel(self) -> bool:
+        """Only confirmed bookings for events that have not started."""
+        return self.status == BookingStatus.CONFIRMED and not self.event.has_started()

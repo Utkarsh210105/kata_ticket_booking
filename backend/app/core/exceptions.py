@@ -72,6 +72,21 @@ class SeatLimitError(AppError):
     message = "That would exceed the maximum number of seats for an event."
 
 
+class EventStartedError(AppError):
+    status_code = 409
+    code = "EVENT_STARTED"
+    message = "This event has already started."
+
+
+class SeatsUnavailableError(AppError):
+    status_code = 409
+    code = "SEATS_UNAVAILABLE"
+
+    @classmethod
+    def remaining(cls, seats: int) -> "SeatsUnavailableError":
+        return cls(f"Not enough seats: only {seats} left for this event.")
+
+
 def _error(status_code: int, detail: str, code: str, headers=None, **extra) -> JSONResponse:
     return JSONResponse({"detail": detail, "code": code, **extra}, status_code, headers=headers)
 

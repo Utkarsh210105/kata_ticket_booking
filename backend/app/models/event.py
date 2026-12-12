@@ -1,6 +1,6 @@
 """Event model."""
 import enum
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
@@ -46,6 +46,9 @@ class Event(Base):
     )
 
     bookings: Mapped[list["Booking"]] = relationship(back_populates="event")
+
+    def has_started(self) -> bool:
+        return self.starts_at <= datetime.now(timezone.utc)
 
     @validates("event_code")
     def _normalise_event_code(self, _key: str, value: str) -> str:
