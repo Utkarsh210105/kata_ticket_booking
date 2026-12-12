@@ -6,7 +6,6 @@ from sqlalchemy.orm import Session
 from app.core.exceptions import (
     AlreadyCancelledError,
     BookingNotFoundError,
-    EventNotFoundError,
     EventStartedError,
     ForbiddenError,
 )
@@ -27,9 +26,7 @@ class BookingService:
         The event row stays locked until commit, so concurrent requests queue up and each
         sees the seat count left by the previous one: overselling is impossible.
         """
-        event = self._events.get_for_update(event_id)
-        if event is None:
-            raise EventNotFoundError()
+        event = self._events.lock(event_id)
         if event.has_started():
             raise EventStartedError()
 

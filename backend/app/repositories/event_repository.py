@@ -4,6 +4,7 @@ from datetime import datetime
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
+from app.core.exceptions import EventNotFoundError
 from app.models import Booking, BookingStatus, Event
 from app.schemas.search import EventSearchParams
 
@@ -44,6 +45,13 @@ class EventRepository:
             .with_for_update()
             .execution_options(populate_existing=True)
         )
+
+    def lock(self, event_id: int) -> Event:
+        """Row-lock an event that must exist, ready to be changed."""
+        event = self.get_for_update(event_id)
+        if event is None:
+            raise EventNotFoundError()
+        return event
 
     def get_by_code(self, event_code: str) -> Event | None:
         return self._session.scalar(

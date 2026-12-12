@@ -41,7 +41,7 @@ class EventService:
         return event
 
     def update(self, event_id: int, data: EventUpdate) -> Event:
-        event = self._require(self._events.get_for_update(event_id))
+        event = self._events.lock(event_id)
         self._ensure_code_is_free(data.event_code, own_id=event.id)
         for field, value in data.model_dump(exclude_none=True).items():
             setattr(event, field, value)
@@ -51,7 +51,7 @@ class EventService:
 
     def delete(self, event_id: int) -> None:
         """Refused while anyone holds a confirmed booking; cancelled ones are removed too."""
-        event = self._require(self._events.get_for_update(event_id))
+        event = self._events.lock(event_id)
         if self._events.has_confirmed_bookings(event.id):
             raise EventHasBookingsError()
         self._events.delete_with_bookings(event)
@@ -59,7 +59,7 @@ class EventService:
 
     def add_seats(self, event_id: int, seats: int) -> Event:
         # The row lock stops two concurrent additions (or bookings) losing an update.
-        event = self._require(self._events.get_for_update(event_id))
+        event = self._events.lock(event_id)
         event.add_seats(seats)
         self._session.commit()
         self._session.refresh(event)
