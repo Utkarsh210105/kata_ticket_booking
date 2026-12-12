@@ -4,8 +4,8 @@ from pydantic import ValidationError
 from sqlalchemy import func, select
 
 from app.core.security import verify_password
-from app.models import User, UserRole
-from scripts.seed import seed_admin
+from app.models import Event, EventCategory, User, UserRole
+from scripts.seed import seed_admin, seed_demo_events
 
 
 def test_creates_an_admin_with_a_hashed_password(db_session):
@@ -43,3 +43,18 @@ def test_rejects_a_weak_password(db_session):
         seed_admin(db_session, "admin@example.com", "short")
 
     assert db_session.scalar(select(User)) is None
+
+
+def test_demo_events_are_upcoming_varied_and_not_duplicated(db_session):
+    first_run = seed_demo_events(db_session)
+    second_run = seed_demo_events(db_session)
+
+    events = db_session.scalars(select(Event)).all()
+    assert first_run == len(events) >= 8
+    assert second_run == 0
+    assert all(not event.has_started() for event in events)
+    assert {event.category for event in events} >= {
+        EventCategory.CONCERT, EventCategory.CONFERENCE,
+        EventCategory.SPORTS, EventCategory.THEATRE,
+    }
+    assert any(event.seats_available == 0 for event in events)  # shows the sold-out state
