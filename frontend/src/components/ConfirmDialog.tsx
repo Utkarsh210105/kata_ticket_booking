@@ -1,5 +1,4 @@
-import { useState } from 'react'
-import { apiErrorMessage } from '../api/client'
+import { useSubmit } from '../hooks/useSubmit'
 import { ErrorAlert } from './feedback'
 import { Modal } from './Modal'
 
@@ -13,18 +12,13 @@ interface Props {
 
 /** "Are you sure?" for destructive actions; stays open and explains if the action fails. */
 export function ConfirmDialog({ title, message, confirmLabel, onConfirm, onClose }: Props) {
-  const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
+  const { busy, error, run } = useSubmit()
 
   async function confirm() {
-    setBusy(true)
-    try {
+    await run(async () => {
       await onConfirm()
       onClose()
-    } catch (caught) {
-      setError(apiErrorMessage(caught))
-      setBusy(false)
-    }
+    })
   }
 
   return (

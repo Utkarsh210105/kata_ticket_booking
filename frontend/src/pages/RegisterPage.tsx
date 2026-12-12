@@ -1,17 +1,16 @@
 import { type FormEvent, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
-import { apiErrorMessage } from '../api/client'
 import { AuthCard } from '../components/AuthCard'
 import { Field } from '../components/Field'
 import { useAuth } from '../context/auth-context'
+import { useSubmit } from '../hooks/useSubmit'
 
 const MIN_PASSWORD = 8
 
 export function RegisterPage() {
   const { user, register } = useAuth()
   const [form, setForm] = useState({ name: '', email: '', password: '' })
-  const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
+  const { busy, error, setError, run } = useSubmit()
 
   if (user) return <Navigate to="/events" replace />
 
@@ -24,14 +23,10 @@ export function RegisterPage() {
     if (form.password.length < MIN_PASSWORD) {
       return setError(`Password must be at least ${MIN_PASSWORD} characters.`)
     }
-    setBusy(true)
     setError(null)
-    try {
+    await run(async () => {
       await register(form)
-    } catch (caught) {
-      setError(apiErrorMessage(caught))
-      setBusy(false)
-    }
+    })
   }
 
   return (

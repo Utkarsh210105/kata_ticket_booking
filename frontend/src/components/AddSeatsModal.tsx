@@ -1,7 +1,7 @@
 import { type FormEvent, useState } from 'react'
-import { apiErrorMessage } from '../api/client'
 import { addSeats } from '../api/events'
 import { useToast } from '../context/toast-context'
+import { useSubmit } from '../hooks/useSubmit'
 import type { EventItem } from '../types'
 import { ErrorAlert } from './feedback'
 import { Field } from './Field'
@@ -16,24 +16,19 @@ interface Props {
 export function AddSeatsModal({ event, onClose, onSaved }: Props) {
   const toast = useToast()
   const [amount, setAmount] = useState('')
-  const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
+  const { busy, error, run } = useSubmit()
   const seats = Number(amount)
   const valid = Number.isInteger(seats) && seats >= 1
 
   async function submit(e: FormEvent) {
     e.preventDefault()
     if (!valid) return
-    setBusy(true)
-    try {
+    await run(async () => {
       await addSeats(event.id, seats)
       toast(`${seats} seats added to ${event.name}.`)
       onSaved()
       onClose()
-    } catch (caught) {
-      setError(apiErrorMessage(caught))
-      setBusy(false)
-    }
+    })
   }
 
   return (

@@ -1,7 +1,7 @@
 import { type FormEvent, useId, useState } from 'react'
-import { apiErrorMessage } from '../api/client'
 import { createEvent, updateEvent } from '../api/events'
 import { useToast } from '../context/toast-context'
+import { useSubmit } from '../hooks/useSubmit'
 import { CATEGORIES, type Category, type EventInput, type EventItem } from '../types'
 import { CATEGORY_STYLES } from '../utils/categories'
 import { toLocalInput } from '../utils/format'
@@ -29,8 +29,7 @@ export function EventFormModal({ event, onClose, onSaved }: Props) {
     ticket_price: event?.ticket_price ?? '',
     seats_available: '',
   })
-  const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
+  const { busy, error, setError, run } = useSubmit()
 
   const bind = (field: keyof typeof form) => ({
     value: form[field],
@@ -50,17 +49,13 @@ export function EventFormModal({ event, onClose, onSaved }: Props) {
       starts_at: new Date(starts_at).toISOString(),
       ...(event ? {} : { seats_available: Number(seats_available) }),
     }
-    setBusy(true)
     setError(null)
-    try {
+    await run(async () => {
       await (event ? updateEvent(event.id, body) : createEvent(body))
       toast(event ? 'Event updated.' : 'Event created.')
       onSaved()
       onClose()
-    } catch (caught) {
-      setError(apiErrorMessage(caught))
-      setBusy(false)
-    }
+    })
   }
 
   return (

@@ -1,31 +1,26 @@
 import { type FormEvent, useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
-import { apiErrorMessage } from '../api/client'
 import { AuthCard } from '../components/AuthCard'
 import { Field } from '../components/Field'
 import { useAuth } from '../context/auth-context'
+import { useSubmit } from '../hooks/useSubmit'
 
 export function LoginPage() {
   const { user, login } = useAuth()
   const from = (useLocation().state as { from?: string } | null)?.from ?? '/events'
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
+  const { busy, error, setError, run } = useSubmit()
 
   if (user) return <Navigate to={from} replace />
 
   async function submit(event: FormEvent) {
     event.preventDefault()
     if (!email || !password) return setError('Enter your email and password.')
-    setBusy(true)
     setError(null)
-    try {
+    await run(async () => {
       await login({ email, password })
-    } catch (caught) {
-      setError(apiErrorMessage(caught))
-      setBusy(false)
-    }
+    })
   }
 
   return (
