@@ -24,12 +24,15 @@ export function EventsPage() {
 
   const query = useDebounced(JSON.stringify(toApiFilters(filters)))
   const { data, error, reload } = useLoad(
-    () => {
+    async () => {
       const applied: Filters = JSON.parse(query)
       const paging = { limit: PAGE_SIZE, offset }
-      return Object.keys(applied).length > 0
+      const result = await (Object.keys(applied).length > 0
         ? searchEvents({ ...applied, ...paging })
-        : listEvents(paging)
+        : listEvents(paging))
+      // The page emptied underneath us (events removed or started): step back.
+      if (result.items.length === 0 && offset > 0) setOffset(Math.max(0, offset - PAGE_SIZE))
+      return result
     },
     `${query}:${offset}`,
   )
@@ -61,7 +64,10 @@ export function EventsPage() {
           <Pagination offset={offset} limit={PAGE_SIZE} total={data.total} onChange={setOffset} />
         </>
       )}
-      {selected && <BookingModal event={selected} onClose={() => setSelected(null)} onAttempt={reload} />}
+      {selected && (
+        // Prefer the freshly loaded copy so the seat limit stays current.
+        <BookingModal event={data?.items.find((e) => e.id === selected.id) ?? selected} onClose={() => setSelected(null)} onAttempt={reload} />
+      )}
     </>
   )
 }

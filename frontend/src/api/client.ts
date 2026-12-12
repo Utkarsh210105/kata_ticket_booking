@@ -31,6 +31,14 @@ api.interceptors.response.use(undefined, (error) => {
 })
 
 export function apiErrorMessage(error: unknown): string {
-  const detail = (error as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail
-  return typeof detail === 'string' ? detail : 'Something went wrong. Please try again.'
+  const { isAxiosError, response } = (error ?? {}) as {
+    isAxiosError?: boolean
+    response?: { status: number; data?: { detail?: unknown } }
+  }
+  if (typeof response?.data?.detail === 'string') return response.data.detail
+  // No answer, or a gateway/server failure without our error body.
+  if (isAxiosError && (!response || response.status >= 500)) {
+    return 'Cannot reach the server. Check your connection and try again.'
+  }
+  return 'Something went wrong. Please try again.'
 }

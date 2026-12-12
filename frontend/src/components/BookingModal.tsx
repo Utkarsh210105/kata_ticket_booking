@@ -72,7 +72,9 @@ export function BookingModal({ event, onClose, onAttempt }: Props) {
             <button type="button" className="btn-secondary w-12" aria-label="More tickets" onClick={() => step(1)}>+</button>
           </div>
           <p className={`mt-1.5 text-xs ${valid ? 'text-slate-500' : 'text-rose-700'}`}>
-            Choose a whole number from 1 to {event.seats_available}.
+            {event.seats_available === 0
+              ? 'This event is now sold out.'
+              : `Choose a whole number from 1 to ${event.seats_available}.`}
           </p>
         </div>
         <div className="flex items-center justify-between rounded-xl bg-violet-50 px-4 py-3">

@@ -14,9 +14,12 @@ export function MyBookingsPage() {
   const toast = useToast()
 
   async function cancel(booking: Booking) {
-    await cancelBooking(booking.id)
-    toast('Booking cancelled. Your seats have been released.')
-    reload()
+    try {
+      await cancelBooking(booking.id)
+      toast('Booking cancelled. Your seats have been released.')
+    } finally {
+      reload() // also after a refusal, so the list shows why it is no longer possible
+    }
   }
 
   return (

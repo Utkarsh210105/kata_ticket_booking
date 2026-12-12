@@ -21,7 +21,12 @@ type Dialog =
 export function AdminPage() {
   const [offset, setOffset] = useState(0)
   const [dialog, setDialog] = useState<Dialog>(null)
-  const { data, error, reload } = useLoad(() => listEvents({ limit: PAGE_SIZE, offset }), String(offset))
+  const { data, error, reload } = useLoad(async () => {
+    const result = await listEvents({ limit: PAGE_SIZE, offset })
+    // Deleting the last event on a page steps back instead of showing an empty one.
+    if (result.items.length === 0 && offset > 0) setOffset(Math.max(0, offset - PAGE_SIZE))
+    return result
+  }, String(offset))
   const toast = useToast()
   const close = () => setDialog(null)
 

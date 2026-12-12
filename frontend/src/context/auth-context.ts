@@ -6,6 +6,9 @@ export interface AuthState {
   user: User | null
   /** True while a stored session is being checked. */
   loading: boolean
+  /** Set when the stored session could not be checked (server unreachable). */
+  sessionError: string | null
+  retrySession: () => void
   login: (credentials: Credentials) => Promise<void>
   register: (registration: Registration) => Promise<void>
   logout: () => void

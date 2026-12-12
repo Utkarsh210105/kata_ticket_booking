@@ -6,14 +6,19 @@ import { BookingModal } from '../components/BookingModal'
 import { ErrorAlert, Spinner } from '../components/feedback'
 import { SeatsBadge } from '../components/SeatsBadge'
 import { useLoad } from '../hooks/useLoad'
-import type { EventItem } from '../types'
 import { CATEGORY_STYLES } from '../utils/categories'
 import { formatDateTime, formatPrice } from '../utils/format'
 
 export function EventDetailPage() {
   const id = Number(useParams().id)
-  const [selected, setSelected] = useState<EventItem | null>(null)
-  const { data: event, error, reload } = useLoad(() => getEvent(id), String(id))
+  const [booking, setBooking] = useState(false)
+  const { data: event, error, reload } = useLoad(
+    () =>
+      Number.isInteger(id) && id > 0
+        ? getEvent(id)
+        : Promise.reject({ response: { status: 404, data: { detail: 'Event not found.' } } }),
+    String(id),
+  )
 
   return (
     <>
@@ -42,12 +47,12 @@ export function EventDetailPage() {
             <div className="flex flex-col gap-3 md:min-w-56 md:border-l md:border-slate-100 md:pl-8">
               <p className="text-sm text-slate-500">Price per ticket</p>
               <p className="text-3xl font-extrabold">{formatPrice(event.ticket_price)}</p>
-              <BookButton event={event} onBook={setSelected} />
+              <BookButton event={event} onBook={() => setBooking(true)} />
             </div>
           </div>
         </article>
       )}
-      {selected && <BookingModal event={selected} onClose={() => setSelected(null)} onAttempt={reload} />}
+      {booking && event && <BookingModal event={event} onClose={() => setBooking(false)} onAttempt={reload} />}
     </>
   )
 }
