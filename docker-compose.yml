@@ -6,6 +6,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-ticketing}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
       POSTGRES_DB: ${POSTGRES_DB:-ticketing}
+      POSTGRES_TEST_DB: ${POSTGRES_TEST_DB:-ticketing_test}
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
