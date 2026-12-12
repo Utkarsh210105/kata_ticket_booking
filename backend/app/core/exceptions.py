@@ -45,6 +45,33 @@ class ForbiddenError(AppError):
     message = "You do not have permission to do this."
 
 
+class EventNotFoundError(AppError):
+    status_code = 404
+    code = "EVENT_NOT_FOUND"
+    message = "Event not found."
+
+
+class DuplicateEventCodeError(AppError):
+    status_code = 409
+    code = "DUPLICATE_EVENT_CODE"
+
+    @classmethod
+    def for_code(cls, event_code: str) -> "DuplicateEventCodeError":
+        return cls(f"An event with code {event_code.strip().upper()} already exists.")
+
+
+class EventHasBookingsError(AppError):
+    status_code = 409
+    code = "EVENT_HAS_BOOKINGS"
+    message = "This event has confirmed bookings and cannot be deleted."
+
+
+class SeatLimitError(AppError):
+    status_code = 409
+    code = "SEAT_LIMIT_EXCEEDED"
+    message = "That would exceed the maximum number of seats for an event."
+
+
 def _error(status_code: int, detail: str, code: str, headers=None, **extra) -> JSONResponse:
     return JSONResponse({"detail": detail, "code": code, **extra}, status_code, headers=headers)
 
