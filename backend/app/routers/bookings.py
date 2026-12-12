@@ -27,6 +27,15 @@ def book_tickets(
     return service.book(user, event_id, body.tickets)
 
 
+@router.post("/bookings/{booking_id}/cancel", response_model=BookingOut)
+def cancel_booking(
+    booking_id: int,
+    user: User = Depends(get_current_user),
+    service: BookingService = Depends(get_booking_service),
+):
+    return service.cancel(user, booking_id)
+
+
 @router.get("/bookings/me", response_model=list[BookingOut])
 def my_bookings(
     user: User = Depends(get_current_user),

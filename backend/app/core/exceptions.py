@@ -87,6 +87,18 @@ class SeatsUnavailableError(AppError):
         return cls(f"Not enough seats: only {seats} left for this event.")
 
 
+class BookingNotFoundError(AppError):
+    status_code = 404
+    code = "BOOKING_NOT_FOUND"
+    message = "Booking not found."
+
+
+class AlreadyCancelledError(AppError):
+    status_code = 409
+    code = "ALREADY_CANCELLED"
+    message = "This booking has already been cancelled."
+
+
 def _error(status_code: int, detail: str, code: str, headers=None, **extra) -> JSONResponse:
     return JSONResponse({"detail": detail, "code": code, **extra}, status_code, headers=headers)
 
