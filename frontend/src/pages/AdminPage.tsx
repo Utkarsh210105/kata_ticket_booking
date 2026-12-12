@@ -42,27 +42,28 @@ export function AdminPage() {
       {!data && !error && <Spinner label="Loading events" />}
       {data?.items.length === 0 && <EmptyState title="No upcoming events">Add the first one.</EmptyState>}
       {data && data.items.length > 0 && (
-        <div className="card overflow-x-auto">
-          <table className="w-full min-w-3xl text-left text-sm">
-            <thead className="bg-slate-100 text-xs text-slate-500 uppercase">
+        <div className="card overflow-hidden">
+          {/* Below md each row is stacked, so the actions never need sideways scrolling. */}
+          <table className="w-full text-left text-sm max-md:block">
+            <thead className="bg-slate-100 text-xs text-slate-500 uppercase max-md:sr-only">
               <tr>
                 {['Event', 'When', 'Price', 'Seats', 'Actions'].map((title) => (
                   <th key={title} scope="col" className="px-4 py-3">{title}</th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-100 max-md:block">
               {data.items.map((event) => (
-                <tr key={event.id}>
-                  <td className="px-4 py-3">
+                <tr key={event.id} className="max-md:flex max-md:flex-wrap max-md:items-center max-md:py-3">
+                  <td className="px-4 py-3 max-md:w-full max-md:py-1">
                     <p className="font-semibold">{event.name}</p>
                     <p className="text-xs text-slate-500">{event.event_code} · {event.venue}</p>
                   </td>
-                  <td className="px-4 py-3 whitespace-nowrap">{formatDateTime(event.starts_at)}</td>
-                  <td className="px-4 py-3">{formatPrice(event.ticket_price)}</td>
-                  <td className="px-4 py-3"><SeatsBadge seats={event.seats_available} /></td>
-                  <td className="px-4 py-3">
-                    <div className="flex gap-2">
+                  <td className="px-4 py-3 whitespace-nowrap max-md:py-1">{formatDateTime(event.starts_at)}</td>
+                  <td className="px-4 py-3 max-md:py-1">{formatPrice(event.ticket_price)}</td>
+                  <td className="px-4 py-3 max-md:py-1"><SeatsBadge seats={event.seats_available} /></td>
+                  <td className="px-4 py-3 max-md:w-full max-md:pt-2">
+                    <div className="flex flex-wrap gap-2">
                       <button type="button" className="btn-secondary" aria-label={`Edit ${event.name}`} onClick={() => setDialog({ kind: 'edit', event })}>Edit</button>
                       <button type="button" className="btn-secondary whitespace-nowrap" aria-label={`Add seats to ${event.name}`} onClick={() => setDialog({ kind: 'seats', event })}>+ Seats</button>
                       <button type="button" className="btn-danger" aria-label={`Delete ${event.name}`} onClick={() => setDialog({ kind: 'delete', event })}>Delete</button>
