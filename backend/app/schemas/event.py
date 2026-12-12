@@ -13,8 +13,7 @@ from pydantic import (
 )
 
 from app.models import EventCategory
-
-MAX_SEATS = 1_000_000
+from app.models.event import MAX_SEATS
 
 
 def _text(max_length: int):

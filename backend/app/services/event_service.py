@@ -8,11 +8,10 @@ from app.core.exceptions import (
     DuplicateEventCodeError,
     EventHasBookingsError,
     EventNotFoundError,
-    SeatLimitError,
 )
 from app.models import Event
 from app.repositories.event_repository import EventRepository, search_conditions
-from app.schemas.event import MAX_SEATS, EventCreate, EventPage, EventUpdate
+from app.schemas.event import EventCreate, EventPage, EventUpdate
 from app.schemas.search import EventSearchParams
 
 
@@ -61,9 +60,7 @@ class EventService:
     def add_seats(self, event_id: int, seats: int) -> Event:
         # The row lock stops two concurrent additions (or bookings) losing an update.
         event = self._require(self._events.get_for_update(event_id))
-        if event.seats_available + seats > MAX_SEATS:
-            raise SeatLimitError()
-        event.seats_available += seats
+        event.add_seats(seats)
         self._session.commit()
         self._session.refresh(event)
         return event

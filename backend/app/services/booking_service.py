@@ -9,7 +9,6 @@ from app.core.exceptions import (
     EventNotFoundError,
     EventStartedError,
     ForbiddenError,
-    SeatsUnavailableError,
 )
 from app.models import Booking, BookingStatus, User
 from app.repositories.booking_repository import BookingRepository
@@ -33,10 +32,8 @@ class BookingService:
             raise EventNotFoundError()
         if event.has_started():
             raise EventStartedError()
-        if tickets > event.seats_available:
-            raise SeatsUnavailableError.remaining(event.seats_available)
 
-        event.seats_available -= tickets
+        event.take_seats(tickets)
         booking = Booking(
             user_id=user.id,
             event=event,
@@ -68,7 +65,7 @@ class BookingService:
 
         booking.status = BookingStatus.CANCELLED
         booking.cancelled_at = datetime.now(timezone.utc)
-        event.seats_available += booking.tickets
+        event.return_seats(booking.tickets)
         self._session.commit()
         return booking
 
