@@ -23,6 +23,12 @@ class RegisterRequest(BaseModel):
     password: Annotated[str, Field(min_length=8), AfterValidator(_fits_bcrypt)]
 
 
+class LoginRequest(BaseModel):
+    # No format rules here: any wrong value is simply a failed login.
+    email: str
+    password: str
+
+
 class UserOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -30,3 +36,9 @@ class UserOut(BaseModel):
     name: str
     email: str
     role: UserRole
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserOut

@@ -2,10 +2,14 @@
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.exceptions import EmailTakenError
-from app.core.security import hash_password
+from app.core.exceptions import EmailTakenError, InvalidCredentialsError
+from app.core.security import hash_password, verify_password
 from app.models import User, UserRole
 from app.repositories.user_repository import UserRepository
+
+
+# Verified against when the email is unknown, so both failures take similar time.
+_DUMMY_HASH = hash_password("timing-equaliser")
 
 
 class AuthService:
@@ -22,3 +26,10 @@ class AuthService:
         except IntegrityError as exc:  # two registrations raced past the check above
             self._session.rollback()
             raise EmailTakenError() from exc
+
+    def authenticate(self, email: str, password: str) -> User:
+        user = self._users.get_by_email(email.strip())
+        password_ok = verify_password(password, user.password_hash if user else _DUMMY_HASH)
+        if user is None or not password_ok:
+            raise InvalidCredentialsError()
+        return user

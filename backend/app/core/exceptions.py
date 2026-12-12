@@ -25,6 +25,26 @@ class EmailTakenError(AppError):
     message = "This email is already registered."
 
 
+class InvalidCredentialsError(AppError):
+    status_code = 401
+    code = "INVALID_CREDENTIALS"
+    message = "Incorrect email or password."
+    headers = {"WWW-Authenticate": "Bearer"}
+
+
+class NotAuthenticatedError(AppError):
+    status_code = 401
+    code = "NOT_AUTHENTICATED"
+    message = "Please log in to continue."
+    headers = {"WWW-Authenticate": "Bearer"}
+
+
+class ForbiddenError(AppError):
+    status_code = 403
+    code = "FORBIDDEN"
+    message = "You do not have permission to do this."
+
+
 def _error(status_code: int, detail: str, code: str, headers=None, **extra) -> JSONResponse:
     return JSONResponse({"detail": detail, "code": code, **extra}, status_code, headers=headers)
 
