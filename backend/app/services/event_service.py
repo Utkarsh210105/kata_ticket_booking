@@ -11,8 +11,9 @@ from app.core.exceptions import (
     SeatLimitError,
 )
 from app.models import Event
-from app.repositories.event_repository import EventRepository
+from app.repositories.event_repository import EventRepository, search_conditions
 from app.schemas.event import MAX_SEATS, EventCreate, EventPage, EventUpdate
+from app.schemas.search import EventSearchParams
 
 
 class EventService:
@@ -25,6 +26,10 @@ class EventService:
             datetime.now(timezone.utc), limit, offset, filters
         )
         return EventPage(items=events, total=total, limit=limit, offset=offset)
+
+    def search(self, params: EventSearchParams) -> EventPage:
+        """Upcoming events matching every filter that is set."""
+        return self.list_upcoming(params.limit, params.offset, search_conditions(params))
 
     def get(self, event_id: int) -> Event:
         return self._require(self._events.get(event_id))

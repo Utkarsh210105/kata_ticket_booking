@@ -5,6 +5,28 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.models import Booking, BookingStatus, Event
+from app.schemas.search import EventSearchParams
+
+
+def search_conditions(params: EventSearchParams) -> tuple:
+    """SQL conditions for the filters that are set."""
+    conditions = []
+    # autoescape makes "%" and "_" in user input match literally.
+    if params.q:
+        conditions.append(Event.name.icontains(params.q, autoescape=True))
+    if params.venue:
+        conditions.append(Event.venue.icontains(params.venue, autoescape=True))
+    if params.category:
+        conditions.append(Event.category == params.category)
+    if params.date_from:
+        conditions.append(Event.starts_at >= params.date_from)
+    if params.date_to:
+        conditions.append(Event.starts_at <= params.date_to)
+    if params.min_price is not None:
+        conditions.append(Event.ticket_price >= params.min_price)
+    if params.max_price is not None:
+        conditions.append(Event.ticket_price <= params.max_price)
+    return tuple(conditions)
 
 
 class EventRepository:

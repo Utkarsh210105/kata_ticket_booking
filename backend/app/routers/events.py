@@ -1,10 +1,13 @@
 """HTTP layer for /api/events."""
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.core.deps import get_current_user, require_admin
 from app.database import get_db
 from app.schemas.event import AddSeatsRequest, EventCreate, EventOut, EventPage, EventUpdate
+from app.schemas.search import EventSearchParams
 from app.services.event_service import EventService
 
 # Every event endpoint needs a logged-in user; writes additionally need an admin.
@@ -23,6 +26,15 @@ def list_events(
     service: EventService = Depends(get_event_service),
 ):
     return service.list_upcoming(limit, offset)
+
+
+# Declared before "/{event_id}" so that "search" is not read as an id.
+@router.get("/search", response_model=EventPage)
+def search_events(
+    params: Annotated[EventSearchParams, Query()],
+    service: EventService = Depends(get_event_service),
+):
+    return service.search(params)
 
 
 @router.get("/{event_id}", response_model=EventOut)
