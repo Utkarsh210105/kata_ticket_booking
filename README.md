@@ -147,13 +147,15 @@ npm run coverage
 | Suite | Tests | Result | Line coverage |
 |---|---|---|---|
 | Backend (pytest, real PostgreSQL) | 212 | all passed | 97% |
-| Frontend (Vitest + React Testing Library) | 51 | all passed | 95% |
+| Frontend (Vitest + React Testing Library) | 51 | all passed | 96% |
 
 Full output: **[docs/test-report.md](docs/test-report.md)**.
 
-The work followed Red-Green-Refactor: `test:` commits add failing tests and the following `feat:`
-or `fix:` commit makes them pass. A few regression tests (the user journey and migration checks)
-cover behaviour that already existed and are labelled as such in their commit.
+Red and green steps are paired commits throughout: a `test:` commit adds failing tests and the
+following `feat:` or `fix:` commit makes them pass. Most refactoring was not done after each pair
+but as a separate pass once the features were complete (the `refactor:` commits), with the existing
+tests unchanged and passing before and after. A few regression tests (the user journey and migration
+checks) cover behaviour that already existed and are labelled as such in their commit.
 
 ## Known limitations
 

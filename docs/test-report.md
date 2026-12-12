@@ -1,13 +1,13 @@
 # Test report
 
-Generated 2026-12-12 from commit `63ba187`, on Windows 11 with Python 3.10,
+Generated 2026-12-13 from commit `08ad654`, on Windows 11 with Python 3.10,
 Node 24 and PostgreSQL 16 in Docker. The output below is copied from the test runners;
 only local paths and runner header lines were removed.
 
 | Suite | Tests | Result | Line coverage |
 |---|---|---|---|
 | Backend (pytest, real PostgreSQL) | 212 | all passed | 97% |
-| Frontend (Vitest + React Testing Library) | 51 | all passed | 95.21% |
+| Frontend (Vitest + React Testing Library) | 51 | all passed | 96.2% |
 
 The frontend tests mock the API modules. There is no automated browser end-to-end suite;
 browser flows were checked by hand.
@@ -247,11 +247,11 @@ app\main.py                                 18      1    94%
 app\models\__init__.py                       4      0   100%
 app\models\_types.py                         4      0   100%
 app\models\booking.py                       27      0   100%
-app\models\event.py                         33      0   100%
+app\models\event.py                         45      0   100%
 app\models\user.py                          20      0   100%
 app\repositories\__init__.py                 0      0   100%
 app\repositories\booking_repository.py      14      0   100%
-app\repositories\event_repository.py        43      0   100%
+app\repositories\event_repository.py        49      0   100%
 app\repositories\user_repository.py         14      0   100%
 app\routers\__init__.py                      0      0   100%
 app\routers\auth.py                         21      0   100%
@@ -265,13 +265,13 @@ app\schemas\event.py                        45      0   100%
 app\schemas\search.py                       38      0   100%
 app\services\__init__.py                     0      0   100%
 app\services\auth_service.py                26      2    92%
-app\services\booking_service.py             46      1    98%
-app\services\event_service.py               62      2    97%
+app\services\booking_service.py             42      1    98%
+app\services\event_service.py               60      2    97%
 scripts\__init__.py                          0      0   100%
 scripts\seed.py                             49     10    80%
 ------------------------------------------------------------
-TOTAL                                      720     23    97%
-============================ 212 passed in 50.81s =============================
+TOTAL                                      732     23    97%
+============================ 212 passed in 51.22s =============================
 ```
 
 ## Frontend
@@ -279,64 +279,74 @@ TOTAL                                      720     23    97%
 ```text
 RUN  v5.1.2 <repo>/frontend
 
- ✓ src/tests/client.test.ts > api client > sends the stored token as a bearer header 5ms
- ✓ src/tests/client.test.ts > api client > reports an expired session when an authenticated request gets 401 6ms
+ ✓ src/tests/client.test.ts > api client > sends the stored token as a bearer header 6ms
+ ✓ src/tests/client.test.ts > api client > reports an expired session when an authenticated request gets 401 7ms
  ✓ src/tests/client.test.ts > api client > does not treat a failed login as an expired session 2ms
  ✓ src/tests/client.test.ts > api client > prefers the API error message and falls back to a readable one 1ms
  ✓ src/tests/resilience.test.tsx > when the server cannot be reached > says so instead of a generic message 3ms
- ✓ src/tests/auth.test.tsx > protected routes > sends anonymous visitors to the login page 150ms
- ✓ src/tests/auth.test.tsx > protected routes > keeps customers out of the admin area 66ms
- ✓ src/tests/resilience.test.tsx > when the server cannot be reached > keeps the session and lets the user retry 227ms
- ✓ src/tests/events.test.tsx > event dashboard > lists upcoming events with venue, price and seats left 216ms
- ✓ src/tests/events.test.tsx > event dashboard > shows an empty state 36ms
- ✓ src/tests/resilience.test.tsx > when the server cannot be reached > still logs out when the stored session is rejected 40ms
- ✓ src/tests/events.test.tsx > event dashboard > shows the error when loading fails 47ms
- ✓ src/tests/events.test.tsx > event dashboard > sets the book button correctly when the event is available 46ms
- ✓ src/tests/events.test.tsx > event dashboard > sets the book button correctly when the event is sold out 30ms
- ✓ src/tests/events.test.tsx > event dashboard > sets the book button correctly when the event has started 20ms
- ✓ src/tests/resilience.test.tsx > when data changes underneath the user > updates the seat limit in the open booking dialog 143ms
- ✓ src/tests/booking.test.tsx > booking tickets > books the chosen number of tickets and confirms 470ms
- ✓ src/tests/events.test.tsx > event dashboard > pages through results 88ms
- ✓ src/tests/resilience.test.tsx > when data changes underneath the user > says the event is sold out if the last seats went 121ms
- ✓ src/tests/resilience.test.tsx > when data changes underneath the user > refreshes My Bookings when a cancellation is refused 123ms
- ✓ src/tests/booking.test.tsx > booking tickets > does not allow a quantity of "0" 203ms
- ✓ src/tests/auth.test.tsx > login > logs in, stores the token and opens the events page 493ms
- ✓ src/tests/resilience.test.tsx > when data changes underneath the user > returns to the previous page when the last event on a page is deleted 170ms
- ✓ src/tests/resilience.test.tsx > when data changes underneath the user > sends an expired session back to the login page 31ms
- ✓ src/tests/resilience.test.tsx > bad links > shows "not found" for a non-numeric event id without calling the API 16ms
+ ✓ src/tests/auth.test.tsx > protected routes > sends anonymous visitors to the login page 163ms
+ ✓ src/tests/auth.test.tsx > protected routes > keeps customers out of the admin area 81ms
+ ✓ src/tests/events.test.tsx > event dashboard > lists upcoming events with venue, price and seats left 251ms
+ ✓ src/tests/resilience.test.tsx > when the server cannot be reached > keeps the session and lets the user retry 275ms
+ ✓ src/tests/resilience.test.tsx > when the server cannot be reached > still logs out when the stored session is rejected 27ms
+ ✓ src/tests/events.test.tsx > event dashboard > shows an empty state 48ms
+ ✓ src/tests/events.test.tsx > event dashboard > shows the error when loading fails 36ms
+ ✓ src/tests/events.test.tsx > event dashboard > sets the book button correctly when the event is available 56ms
+ ✓ src/tests/events.test.tsx > event dashboard > sets the book button correctly when the event is sold out 45ms
+ ✓ src/tests/events.test.tsx > event dashboard > sets the book button correctly when the event has started 47ms
+ ✓ src/tests/resilience.test.tsx > when data changes underneath the user > updates the seat limit in the open booking dialog 165ms
+ ✓ src/tests/booking.test.tsx > booking tickets > books the chosen number of tickets and confirms 494ms
+ ✓ src/tests/events.test.tsx > event dashboard > pages through results 94ms
+ ✓ src/tests/resilience.test.tsx > when data changes underneath the user > says the event is sold out if the last seats went 128ms
+ ✓ src/tests/booking.test.tsx > booking tickets > does not allow a quantity of "0" 208ms
+ ✓ src/tests/resilience.test.tsx > when data changes underneath the user > refreshes My Bookings when a cancellation is refused 118ms
+ ✓ src/tests/auth.test.tsx > login > logs in, stores the token and opens the events page 500ms
+ ✓ src/tests/resilience.test.tsx > when data changes underneath the user > returns to the previous page when the last event on a page is deleted 201ms
+ ✓ src/tests/resilience.test.tsx > when data changes underneath the user > sends an expired session back to the login page 62ms
+ ✓ src/tests/resilience.test.tsx > bad links > shows "not found" for a non-numeric event id without calling the API 32ms
  ✓ src/tests/booking.test.tsx > booking tickets > does not allow a quantity of "1.5" 217ms
- ✓ src/tests/booking.test.tsx > booking tickets > does not allow a quantity of "21" 185ms
- ✓ src/tests/booking.test.tsx > booking tickets > does not allow a quantity of "" 92ms
- ✓ src/tests/admin.test.tsx > admin dashboard > adds an event 1229ms
- ✓ src/tests/auth.test.tsx > login > shows the server message when the credentials are wrong 534ms
- ✓ src/tests/auth.test.tsx > login > logs out and forgets the token 76ms
- ✓ src/tests/booking.test.tsx > booking tickets > shows why a booking failed and keeps the dialog open 121ms
- ✓ src/tests/booking.test.tsx > booking tickets > closes with the Escape key 123ms
+ ✓ src/tests/booking.test.tsx > booking tickets > does not allow a quantity of "21" 198ms
+ ✓ src/tests/auth.test.tsx > login > shows the server message when the credentials are wrong 450ms
+ ✓ src/tests/auth.test.tsx > login > logs out and forgets the token 92ms
+ ✓ src/tests/booking.test.tsx > booking tickets > does not allow a quantity of "" 107ms
+ ✓ src/tests/admin.test.tsx > admin dashboard > adds an event 1257ms
+ ✓ src/tests/booking.test.tsx > booking tickets > shows why a booking failed and keeps the dialog open 124ms
+ ✓ src/tests/booking.test.tsx > booking tickets > closes with the Escape key 108ms
  ✓ src/tests/booking.test.tsx > my bookings > lists bookings and offers cancel only when allowed 30ms
- ✓ src/tests/booking.test.tsx > my bookings > cancels after confirmation 85ms
- ✓ src/tests/booking.test.tsx > my bookings > shows the reason when cancelling fails 132ms
- ✓ src/tests/booking.test.tsx > my bookings > has an empty state 15ms
- ✓ src/tests/events.test.tsx > search and filters > searches by name, venue, category, dates and price 1143ms
- ✓ src/tests/events.test.tsx > search and filters > applies the category from a landing page link 14ms
- ✓ src/tests/auth.test.tsx > registration > rejects a short password without calling the API 667ms
- ✓ src/tests/events.test.tsx > search and filters > returns to all events when filters are cleared 390ms
- ✓ src/tests/events.test.tsx > event details > shows one event 31ms
+ ✓ src/tests/booking.test.tsx > my bookings > cancels after confirmation 99ms
+ ✓ src/tests/booking.test.tsx > my bookings > shows the reason when cancelling fails 107ms
+ ✓ src/tests/booking.test.tsx > my bookings > has an empty state 11ms
+ ✓ src/tests/events.test.tsx > search and filters > searches by name, venue, category, dates and price 1205ms
+ ✓ src/tests/events.test.tsx > search and filters > applies the category from a landing page link 16ms
+ ✓ src/tests/auth.test.tsx > registration > rejects a short password without calling the API 513ms
+ ✓ src/tests/events.test.tsx > search and filters > returns to all events when filters are cleared 371ms
+ ✓ src/tests/events.test.tsx > event details > shows one event 30ms
  ✓ src/tests/events.test.tsx > event details > explains when the event does not exist 15ms
- ✓ src/tests/events.test.tsx > filters on small screens > can be expanded and collapsed 50ms
- ✓ src/tests/admin.test.tsx > admin dashboard > shows the duplicate code error and keeps the form open 1164ms
- ✓ src/tests/admin.test.tsx > admin dashboard > asks for every field before submitting 126ms
- ✓ src/tests/auth.test.tsx > registration > creates the account and logs straight in 646ms
- ✓ src/tests/admin.test.tsx > admin dashboard > updates details without touching the seat count 361ms
- ✓ src/tests/admin.test.tsx > admin dashboard > adds seats 200ms
- ✓ src/tests/admin.test.tsx > admin dashboard > deletes an event after confirmation 108ms
- ✓ src/tests/admin.test.tsx > admin dashboard > explains why an event cannot be deleted 136ms
+ ✓ src/tests/events.test.tsx > filters on small screens > can be expanded and collapsed 79ms
+ ✓ src/tests/auth.test.tsx > registration > creates the account and logs straight in 580ms
+ ✓ src/tests/admin.test.tsx > admin dashboard > shows the duplicate code error and keeps the form open 1083ms
+ ✓ src/tests/admin.test.tsx > admin dashboard > asks for every field before submitting 138ms
+ ✓ src/tests/admin.test.tsx > admin dashboard > updates details without touching the seat count 397ms
+ ✓ src/tests/admin.test.tsx > admin dashboard > adds seats 164ms
+ ✓ src/tests/admin.test.tsx > admin dashboard > deletes an event after confirmation 113ms
+ ✓ src/tests/admin.test.tsx > admin dashboard > explains why an event cannot be deleted 137ms
 
  Test Files  6 passed (6)
       Tests  51 passed (51)
-   Start at  18:36:18
-   Duration  6.07s (tests 42%, environment 35%, import 13%, setup 8%, transform 2%)
+   Start at  01:43:09
+   Duration  6.24s (tests 40%, environment 38%, import 11%, setup 9%, transform 2%)
 
 stderr | src/tests/resilience.test.tsx > when data changes underneath the user > sends an expired session back to the login page
+An update to AuthProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
 An update to AuthProvider inside a test was not wrapped in act(...).
 
 When testing, code that causes React state updates should be wrapped into act(...):
@@ -356,7 +366,7 @@ Coverage report from v8
 -------------------|---------|----------|---------|---------|-------------------
 File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 -------------------|---------|----------|---------|---------|-------------------
-All files          |   91.28 |    90.12 |   83.89 |   95.21 |                   
+All files          |   92.01 |    90.12 |   84.61 |    96.2 |                   
  src               |      50 |      100 |     100 |      50 |                   
   main.tsx         |       0 |      100 |     100 |       0 | 7                 
  src/api           |   72.34 |    94.11 |   33.33 |   91.17 |                   
@@ -364,8 +374,8 @@ All files          |   91.28 |    90.12 |   83.89 |   95.21 |
   bookings.ts      |      40 |      100 |       0 |   66.66 | 7                 
   client.ts        |     100 |    94.11 |    87.5 |     100 | 34                
   events.ts        |      50 |      100 |       0 |    87.5 | 24                
- src/components    |    95.2 |    95.32 |   93.75 |   96.21 |                   
-  ...eatsModal.tsx |   84.21 |    83.33 |     100 |   88.88 | 34-35             
+ src/components    |   96.26 |    95.32 |   94.11 |    97.5 |                   
+  ...eatsModal.tsx |   93.33 |    83.33 |     100 |     100 | 25                
   BookingModal.tsx |      92 |    85.71 |   83.33 |   95.83 | 70                
   Modal.tsx        |     100 |       75 |     100 |     100 | 33                
   Pagination.tsx   |      80 |      100 |   66.66 |      75 | 12                
@@ -374,21 +384,21 @@ All files          |   91.28 |    90.12 |   83.89 |   95.21 |
   ...tProvider.tsx |      90 |      100 |      75 |     100 |                   
   auth-context.ts  |      80 |       50 |     100 |     100 | 21                
   toast-context.ts |     100 |      100 |      50 |     100 |                   
- src/hooks         |   93.33 |       60 |     100 |     100 |                   
+ src/hooks         |   94.73 |       60 |     100 |     100 |                   
   useLoad.ts       |    91.3 |       50 |     100 |     100 | 23-28             
- src/pages         |   90.26 |    84.69 |   88.09 |   92.15 |                   
+ src/pages         |   91.42 |    84.69 |   88.63 |   93.61 |                   
   ...etailPage.tsx |      75 |    83.33 |      60 |      75 | 50-55             
   EventsPage.tsx   |   95.23 |       92 |     100 |     100 | 34,69             
   LandingPage.tsx  |      20 |        0 |       0 |      20 | 13-52             
-  LoginPage.tsx    |      95 |     87.5 |     100 |     100 | 20                
+  LoginPage.tsx    |   93.75 |     87.5 |     100 |     100 | 19                
   ...kingsPage.tsx |     100 |    93.33 |     100 |     100 | 72                
-  RegisterPage.tsx |   86.95 |     87.5 |     100 |   89.47 | 32-33             
+  RegisterPage.tsx |   94.73 |     87.5 |     100 |     100 | 22                
 -------------------|---------|----------|---------|---------|-------------------
 
 =============================== Coverage summary ===============================
-Statements   : 91.28% ( 377/413 )
+Statements   : 92.01% ( 369/401 )
 Branches     : 90.12% ( 219/243 )
-Functions    : 83.89% ( 125/149 )
-Lines        : 95.21% ( 338/355 )
+Functions    : 84.61% ( 132/156 )
+Lines        : 96.2% ( 330/343 )
 ================================================================================
 ```
