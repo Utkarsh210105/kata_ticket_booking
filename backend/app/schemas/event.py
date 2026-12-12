@@ -1,8 +1,16 @@
 """Request/response models for events."""
+from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Annotated
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import (
+    AfterValidator,
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+)
 
 from app.models import EventCategory
 
@@ -18,12 +26,26 @@ SeatCount = Annotated[int, Field(strict=True, ge=0, le=MAX_SEATS)]
 Price = Annotated[Decimal, Field(ge=0, max_digits=10, decimal_places=2)]
 
 
+_EARLIEST_START = datetime(1970, 1, 1, tzinfo=timezone.utc)
+_LATEST_START = datetime(9999, 1, 1, tzinfo=timezone.utc)
+
+
+def _within_calendar(value: datetime) -> datetime:
+    """Keep dates well inside what both Python and PostgreSQL can represent."""
+    if not _EARLIEST_START <= value <= _LATEST_START:
+        raise ValueError("must be between the years 1970 and 9998")
+    return value
+
+
+EventStart = Annotated[AwareDatetime, AfterValidator(_within_calendar)]
+
+
 class _EventDetails(BaseModel):
     event_code: _text(50)
     name: _text(200)
     venue: _text(200)
     category: EventCategory
-    starts_at: AwareDatetime
+    starts_at: EventStart
     ticket_price: Price
 
 

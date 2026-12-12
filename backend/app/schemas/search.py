@@ -28,7 +28,7 @@ class EventSearchParams(BaseModel):
     min_price: Decimal | None = Field(None, ge=0)
     max_price: Decimal | None = Field(None, ge=0)
     limit: int = Field(50, ge=1, le=200)
-    offset: int = Field(0, ge=0)
+    offset: int = Field(0, ge=0, le=2**31 - 1)
 
     @field_validator("*", mode="before")
     @classmethod

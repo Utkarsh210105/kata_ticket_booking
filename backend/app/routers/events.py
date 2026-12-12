@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.core.deps import get_current_user, require_admin
 from app.database import get_db
+from app.routers.params import MAX_DB_INT, DbId
 from app.schemas.event import AddSeatsRequest, EventCreate, EventOut, EventPage, EventUpdate
 from app.schemas.search import EventSearchParams
 from app.services.event_service import EventService
@@ -22,7 +23,7 @@ def get_event_service(db: Session = Depends(get_db)) -> EventService:
 @router.get("", response_model=EventPage)
 def list_events(
     limit: int = Query(50, ge=1, le=200),
-    offset: int = Query(0, ge=0),
+    offset: int = Query(0, ge=0, le=MAX_DB_INT),
     service: EventService = Depends(get_event_service),
 ):
     return service.list_upcoming(limit, offset)
@@ -38,7 +39,7 @@ def search_events(
 
 
 @router.get("/{event_id}", response_model=EventOut)
-def get_event(event_id: int, service: EventService = Depends(get_event_service)):
+def get_event(event_id: DbId, service: EventService = Depends(get_event_service)):
     return service.get(event_id)
 
 
@@ -49,18 +50,18 @@ def create_event(body: EventCreate, service: EventService = Depends(get_event_se
 
 @router.put("/{event_id}", response_model=EventOut, dependencies=ADMIN_ONLY)
 def update_event(
-    event_id: int, body: EventUpdate, service: EventService = Depends(get_event_service)
+    event_id: DbId, body: EventUpdate, service: EventService = Depends(get_event_service)
 ):
     return service.update(event_id, body)
 
 
 @router.delete("/{event_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=ADMIN_ONLY)
-def delete_event(event_id: int, service: EventService = Depends(get_event_service)):
+def delete_event(event_id: DbId, service: EventService = Depends(get_event_service)):
     service.delete(event_id)
 
 
 @router.post("/{event_id}/add-seats", response_model=EventOut, dependencies=ADMIN_ONLY)
 def add_seats(
-    event_id: int, body: AddSeatsRequest, service: EventService = Depends(get_event_service)
+    event_id: DbId, body: AddSeatsRequest, service: EventService = Depends(get_event_service)
 ):
     return service.add_seats(event_id, body.seats)

@@ -6,6 +6,7 @@ JSON so routers never build error responses by hand.
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DataError
 
 
 class AppError(Exception):
@@ -117,6 +118,12 @@ async def _handle_validation_error(_request: Request, exc: RequestValidationErro
     return _error(422, summary, "VALIDATION_ERROR", errors=errors)
 
 
+async def _handle_data_error(_request: Request, _exc: DataError) -> JSONResponse:
+    # The database refused a value (for example a NUL character). Its message is not echoed.
+    return _error(422, "A value in the request is not allowed.", "INVALID_VALUE")
+
+
 def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(AppError, _handle_app_error)
     app.add_exception_handler(RequestValidationError, _handle_validation_error)
+    app.add_exception_handler(DataError, _handle_data_error)
