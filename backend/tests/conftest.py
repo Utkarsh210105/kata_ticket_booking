@@ -83,3 +83,63 @@ def client(app):
 
     with TestClient(app) as test_client:
         yield test_client
+
+
+@pytest.fixture()
+def auth_headers(db_session, app_settings):
+    """Factory: persist a user with the given role and return a Bearer header for them."""
+    from app.core.security import create_access_token
+    from app.models import User, UserRole
+
+    def factory(role: str = "customer", email: str | None = None) -> dict[str, str]:
+        user = User(
+            name=role.title(),
+            email=email or f"{role}@example.com",
+            password_hash="unused",
+            role=UserRole(role),
+        )
+        db_session.add(user)
+        db_session.commit()
+        return {"Authorization": f"Bearer {create_access_token(user.id, app_settings)}"}
+
+    return factory
+
+
+@pytest.fixture()
+def admin_headers(auth_headers):
+    return auth_headers("admin")
+
+
+@pytest.fixture()
+def customer_headers(auth_headers):
+    return auth_headers("customer")
+
+
+@pytest.fixture()
+def make_event(db_session):
+    """Factory: persist an event, defaulting to an upcoming concert."""
+    from datetime import datetime, timedelta, timezone
+    from decimal import Decimal
+
+    from app.models import Event, EventCategory
+
+    counter = iter(range(1, 1000))
+
+    def factory(days_from_now: float = 7, **overrides):
+        number = next(counter)
+        values = dict(
+            event_code=f"EVT-{number}",
+            name=f"Event {number}",
+            venue="City Arena",
+            category=EventCategory.CONCERT,
+            starts_at=datetime.now(timezone.utc) + timedelta(days=days_from_now),
+            ticket_price=Decimal("50.00"),
+            seats_available=100,
+        )
+        values.update(overrides)
+        event = Event(**values)
+        db_session.add(event)
+        db_session.commit()
+        return event
+
+    return factory
