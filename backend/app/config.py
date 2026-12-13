@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     jwt_expire_minutes: int = 60
     jwt_algorithm: str = "HS256"
     cors_origins: str = "http://localhost:5173"
+    # Folder with the built frontend; set only when this process also serves the website.
+    static_dir: Path | None = None
 
     @field_validator("database_url")
     @classmethod

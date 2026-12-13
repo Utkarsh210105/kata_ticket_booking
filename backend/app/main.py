@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import get_settings
 from app.core.exceptions import register_exception_handlers
 from app.routers import auth, bookings, events
+from app.web import serve_frontend
 
 
 def create_app() -> FastAPI:
@@ -25,6 +26,9 @@ def create_app() -> FastAPI:
     @app.get("/api/health", tags=["meta"])
     def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    if settings.static_dir:
+        serve_frontend(app, settings.static_dir)
 
     return app
 
