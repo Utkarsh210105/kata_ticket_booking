@@ -218,6 +218,8 @@ been staged by mistake.
 
 ### My reflection
 
-> ✏️ **To complete in my own words:** how AI changed my workflow, what I checked or would check
-> more carefully, what I learned (for example row locking and Red-Green-Refactor), and what I would
-> do differently.
+AI helped me work faster by giving me suggestions, explaining concepts, generating test cases, and helping me debug issues. It made development more structured, but I didn't blindly accept everything it generated.
+
+I reviewed the code, questioned the suggested approaches, checked whether the business logic was correct, and ran tests to verify the results. I learned more about writing test cases, handling edge cases, structuring a full-stack application, and using AI as a development assistant rather than relying on it completely.
+
+Next time, I would spend more time planning the architecture before implementation, write tests earlier, and review each change more carefully. I also want to improve my ability to solve problems independently so I can better understand and explain every part of the application.
