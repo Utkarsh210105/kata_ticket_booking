@@ -182,8 +182,7 @@ checks) cover behaviour that already existed and are labelled as such in their c
 **Claude Code** (desktop app), using Anthropic's **Claude Sonnet 5.5** model. Every commit made
 with its help carries a `Co-authored-by: Claude` trailer, which in this repository is every commit.
 
-> ✏️ **To complete:** list any other AI tools used (for example to draft the initial project
-> brief), or state that there were none.
+No other AI tools were used on this project.
 
 ### How I used it
 
