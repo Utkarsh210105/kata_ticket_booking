@@ -94,6 +94,10 @@ The development server forwards `/api` to the backend on port 8000.
 | `VITE_API_URL` | frontend build | Backend origin when not served behind the dev proxy |
 | `POSTGRES_*` | Docker Compose | Local database credentials, names and port |
 
+## Deployment
+
+Step-by-step instructions for Supabase, Render and Vercel: [docs/deployment.md](docs/deployment.md).
+
 ## API
 
 Full reference: [docs/api.md](docs/api.md). Interactive docs: http://localhost:8000/docs.
@@ -146,7 +150,7 @@ npm run coverage
 
 | Suite | Tests | Result | Line coverage |
 |---|---|---|---|
-| Backend (pytest, real PostgreSQL) | 212 | all passed | 97% |
+| Backend (pytest, real PostgreSQL) | 215 | all passed | 97% |
 | Frontend (Vitest + React Testing Library) | 51 | all passed | 96% |
 
 Full output: **[docs/test-report.md](docs/test-report.md)**.
