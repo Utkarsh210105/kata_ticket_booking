@@ -7,7 +7,7 @@ services:
     plan: free
     region: singapore
     rootDir: backend
-    buildCommand: pip install -e .
+    buildCommand: pip install --upgrade pip && pip install -e .
     # Free services have no shell, so migrations and seeding run at start. Both are
     # safe to repeat: seeding only adds what is missing.
     startCommand: alembic upgrade head && python -m scripts.seed --demo && uvicorn app.main:app --host 0.0.0.0 --port $PORT
