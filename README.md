@@ -194,7 +194,8 @@ and I then approved each phase before it started.
 Claude wrote the application code, tests, demo data, documentation and commit messages, ran the
 tests and checked the running app in a browser.
 
-> ✏️ **To complete:** export the conversations, unedited, into [`prompts/`](prompts/) and state here that they are there.
+The session file is in [`prompts/`](prompts/), with secrets and personal details redacted as described
+there.
 
 ### What the AI got wrong, and how it was caught
 
