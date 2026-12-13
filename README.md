@@ -6,6 +6,9 @@ Customers find events, book tickets and cancel bookings; admins manage events an
 **Stack:** FastAPI, SQLAlchemy 2, Alembic, PostgreSQL 16, JWT · React 19, TypeScript,
 Tailwind CSS 4, React Router, Axios, Vite · pytest, Vitest, React Testing Library.
 
+**Live demo:** https://stubly-51490737353.asia-southeast1.run.app (register to try it as a customer; an idle service takes
+longer to answer the first request).
+
 ## Features
 
 - Registration and login with bcrypt-hashed passwords and JWT; `admin` and `customer` roles
@@ -169,7 +172,8 @@ checks) cover behaviour that already existed and are labelled as such in their c
 - Dialogs do not trap keyboard focus.
 - The frontend tests mock the API; there is no automated browser end-to-end suite.
 - Prices are displayed in Indian rupees; the currency is not configurable.
-- Not deployed yet.
+- The live demo runs on free allowances: one Cloud Run instance and a Supabase database that pauses
+  after a period without activity.
 
 ## My AI Usage
 

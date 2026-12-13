@@ -42,6 +42,10 @@ A random value for `JWT_SECRET`:
 python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
+In a new project the build may fail because the default compute service account lacks permission.
+Grant it the **Cloud Run Builder** role (`roles/run.builder`) under **IAM and admin → IAM**, then
+deploy again.
+
 Deploy (repeat the same command to publish changes):
 
 ```powershell
