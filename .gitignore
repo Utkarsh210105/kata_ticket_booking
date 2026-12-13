@@ -26,3 +26,6 @@ Thumbs.db
 # Test coverage output
 coverage/
 .coverage
+
+# Cloud Run environment values (holds secrets)
+*.env.yaml
