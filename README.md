@@ -96,7 +96,7 @@ The development server forwards `/api` to the backend on port 8000.
 
 ## Deployment
 
-Step-by-step instructions for Supabase, Render and Vercel: [docs/deployment.md](docs/deployment.md).
+Google Cloud Run with a Supabase database (or Render and Vercel): [docs/deployment.md](docs/deployment.md).
 
 ## API
 
@@ -150,7 +150,7 @@ npm run coverage
 
 | Suite | Tests | Result | Line coverage |
 |---|---|---|---|
-| Backend (pytest, real PostgreSQL) | 215 | all passed | 97% |
+| Backend (pytest, real PostgreSQL) | 225 | all passed | 97% |
 | Frontend (Vitest + React Testing Library) | 51 | all passed | 96% |
 
 Full output: **[docs/test-report.md](docs/test-report.md)**.

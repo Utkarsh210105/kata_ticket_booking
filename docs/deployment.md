@@ -1,7 +1,9 @@
 # Deployment
 
-Database on **Supabase**, API on **Render**, frontend on **Vercel**. All three have free plans.
-Type every password and connection string into those dashboards only; never commit them.
+Database on **Supabase**; website and API together on **Google Cloud Run** (one address, no CORS
+setup). Google Cloud needs a billing account; small demos usually fit in the free allowance, but
+check the current pricing. Type passwords and connection strings only into your own files and
+dashboards; never commit them.
 
 ## 1. Database (Supabase)
 
@@ -14,7 +16,55 @@ Type every password and connection string into those dashboards only; never comm
 
 Supabase Auth is not used: the app has its own registration and JWT login.
 
-## 2. API (Render)
+## 2. Website and API (Cloud Run)
+
+You need the [Google Cloud CLI](https://cloud.google.com/sdk/docs/install) and a project with
+billing enabled. Run these from the repository root.
+
+```powershell
+gcloud auth login
+gcloud config set project YOUR_PROJECT_ID
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com
+```
+
+Create `cloudrun.env.yaml` in the repository root. It is git-ignored; keep it that way.
+
+```yaml
+DATABASE_URL: "the Supabase session pooler string"
+JWT_SECRET: "a long random value"
+ADMIN_EMAIL: "you@example.com"
+ADMIN_PASSWORD: "a new, strong password"
+```
+
+A random value for `JWT_SECRET`:
+
+```powershell
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Deploy (repeat the same command to publish changes):
+
+```powershell
+gcloud run deploy stubly --source . --region asia-southeast1 --allow-unauthenticated --max-instances 1 --env-vars-file cloudrun.env.yaml
+```
+
+The command prints the live address. Tables, the admin account and demo events are created on
+first start. `--max-instances 1` limits how far usage, and cost, can grow. A budget alert under
+**Billing → Budgets** warns you of charges; it does not stop them.
+
+## Good to know
+
+- An idle service is stopped, so the first request afterwards is slower.
+- Supabase pauses a free project after a period without activity; restore it from its dashboard.
+- Each restart re-adds any demo event that was deleted. Remove `--demo` from the `Dockerfile` to
+  stop that.
+- There is no login rate limiting, so use a strong admin password.
+
+## Alternative: Render and Vercel
+
+Use the same Supabase database.
+
+### API (Render)
 
 1. **New → Blueprint** and select this repository. Render reads [`render.yaml`](../render.yaml).
 2. Enter the values it asks for:
@@ -30,22 +80,14 @@ Supabase Auth is not used: the app has its own registration and JWT login.
 3. When the deploy finishes, `https://<your-api>.onrender.com/api/health` returns
    `{"status":"ok"}`. The tables, the admin account and demo events are created on first start.
 
-## 3. Frontend (Vercel)
+### Frontend (Vercel)
 
 1. **Add New → Project**, import this repository and set **Root Directory** to `frontend`.
 2. Add the environment variable `VITE_API_URL` = `https://<your-api>.onrender.com`
    (no trailing slash).
 3. Deploy, and note the address, `https://<your-app>.vercel.app`.
 
-## 4. Connect them
+### Connect them
 
 In Render, set `CORS_ORIGINS` to the Vercel address (no trailing slash) and let it redeploy.
 Then open the Vercel address, register a customer, book a ticket, and log in as the admin.
-
-## Free plan behaviour
-
-- Render puts an idle service to sleep; the first request afterwards can take about a minute.
-- Supabase pauses a project after a period without activity; restore it from its dashboard.
-- Each restart re-adds any demo event that was deleted. Remove `--demo` from the start command in
-  `render.yaml` to stop that.
-- There is no login rate limiting, so use a strong admin password.
