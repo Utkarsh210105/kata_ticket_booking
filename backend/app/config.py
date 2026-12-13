@@ -2,6 +2,7 @@
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _ROOT_ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
@@ -17,6 +18,15 @@ class Settings(BaseSettings):
     jwt_expire_minutes: int = 60
     jwt_algorithm: str = "HS256"
     cors_origins: str = "http://localhost:5173"
+
+    @field_validator("database_url")
+    @classmethod
+    def _use_psycopg_driver(cls, url: str) -> str:
+        """Hosting dashboards give postgres:// or postgresql://; SQLAlchemy needs the driver named."""
+        scheme, separator, rest = url.partition("://")
+        if scheme in ("postgres", "postgresql"):
+            scheme = "postgresql+psycopg"
+        return f"{scheme}{separator}{rest}"
 
 
 @lru_cache
